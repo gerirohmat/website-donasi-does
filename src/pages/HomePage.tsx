@@ -1,152 +1,133 @@
-import { useState, useEffect } from 'react';
-import { ROOMS, Room } from '../domain/rooms';
-import { NEEDS, Need } from '../domain/needs';
-import { supabase } from '../services/supabase';
-import DonationFormModal from '../components/DonationFormModal';
-import SuccessModal from '../components/SuccessModal';
+﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, Box, Check, ExternalLink, GraduationCap, HandHeart, Heart, Info, Layers3, MapPin, MousePointer2, Rotate3D, School, X } from 'lucide-react';
+import { ROOMS } from '../domain/rooms';
+import { NEEDS } from '../domain/needs';
+import { CAMPUS_LOCATIONS } from '../domain/campus-3d';
+import { KITABISA_URL } from '../lib/config';
+import InteractiveMap from '../components/InteractiveMap';
+import SchoolMapBoundary from '../components/SchoolMapBoundary';
 import PublicNotices from '../components/PublicNotices';
 import SchoolInfo from '../components/SchoolInfo';
-import { Button } from '../components/ui/button';
-import InteractiveMap from '../components/InteractiveMap';
+import '../styles/campus.css';
+
+const SchoolMap3D = lazy(() => import('../components/SchoolMap3D'));
+const currency = (value: number) => `Rp${value.toLocaleString('id-ID')}`;
 
 export default function HomePage() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
-  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-  const [donationInitial, setDonationInitial] = useState<{ roomId?: string, needId?: string, roomName?: string, needName?: string }>({});
-  const [donationData, setDonationData] = useState<any>(null);
-  const [roomsFromDB, setRoomsFromDB] = useState<any[]>([]);
-  
-  const selectedRoom = ROOMS.find((r: Room) => r.id === selectedRoomId);
-  const roomNeeds = NEEDS.filter((n: Need) => n.roomId === selectedRoomId);
+  const [mapMode, setMapMode] = useState<'3d' | '2d'>('3d');
+  const detailHeading = useRef<HTMLHeadingElement>(null);
+  const selectedRoom = ROOMS.find((room) => room.id === selectedRoomId);
+  const roomNeeds = NEEDS.filter((need) => need.roomId === selectedRoomId);
+  const selectRoom = (id: string) => {
+    setSelectedRoomId(id);
+    requestAnimationFrame(() => {
+      detailHeading.current?.focus({ preventScroll: true });
+    });
+  };
 
   useEffect(() => {
-    fetchRoomsFromDB();
-  }, []);
-
-  const fetchRoomsFromDB = async () => {
-    const { data } = await supabase.from('rooms').select('*').eq('publication_status', 'published');
-    if (data) setRoomsFromDB(data);
-  };
-
-  const handleDonate = (roomId?: string, needId?: string) => {
-    const room = ROOMS.find(r => r.id === roomId);
-    const need = NEEDS.find(n => n.id === needId);
-    setDonationInitial({ 
-      roomId, 
-      needId,
-      roomName: room?.name,
-      needName: need?.name
-    });
-    setIsDonationModalOpen(true);
-  };
-
-  const handleDonationSuccess = (data: any) => {
-    setDonationData(data);
-    setIsDonationModalOpen(false);
-    setIsSuccessModalOpen(true);
-  };
-
-  const handleSuccessClose = () => {
-    setIsSuccessModalOpen(false);
-    setDonationData(null);
-    setSelectedRoomId(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedRoomId) setSelectedRoomId(null);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [selectedRoomId]);
 
   return (
-    <main className="max-w-4xl mx-auto p-4 space-y-8">
-      <h1 className="text-3xl font-bold text-center">Donasi Sekolah</h1>
-      
-      <div className="bg-gray-50 rounded-lg p-4">
-        <InteractiveMap 
-          onRoomClick={(id) => setSelectedRoomId(id)}
-        />
-      </div>
-      
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold border-b pb-2">Daftar Ruangan</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {ROOMS.map((room: Room) => (
-            <Button
-              key={room.id}
-              variant={selectedRoomId === room.id ? "default" : "outline"}
-              onClick={() => setSelectedRoomId(room.id)}
-              className="justify-start h-auto py-3 px-4"
-            >
-              {room.name}
-            </Button>
-          ))}
+    <div className="campus-page">
+      <a className="campus-skip" href="#campus-content">Langsung ke peta sekolah</a>
+      <section id="campus-content" className="campus-stage" aria-label="Peta interaktif dan kebutuhan sekolah">
+        <h1 className="sr-only">DOES University — peta kebutuhan sekolah</h1>
+        <div className="campus-stage__map">
+          {mapMode === '3d' ? (
+            <SchoolMapBoundary onFallback={() => setMapMode('2d')}>
+              <Suspense fallback={<div className="campus-map-placeholder" role="status"><div className="campus-loader" />Menyiapkan peta 3D…</div>}>
+                <SchoolMap3D selectedRoomId={selectedRoomId} onRoomClick={selectRoom} onClearSelection={() => setSelectedRoomId(null)} onFallback={() => setMapMode('2d')} />
+              </Suspense>
+            </SchoolMapBoundary>
+          ) : (
+            <div className="campus-2d"><InteractiveMap selectedRoomId={selectedRoomId} onRoomClick={selectRoom} /></div>
+          )}
         </div>
+
+        <header className="campus-float campus-topbar">
+          <a href="/" className="campus-brand" aria-label="DOES University — beranda">
+            <span className="campus-brand__icon"><GraduationCap size={25} strokeWidth={1.8} /></span>
+            <span>DOES<span className="campus-brand__secondary"> University</span></span>
+          </a>
+          <div className="campus-view-switch" aria-label="Pilih tampilan peta">
+            <button type="button" aria-pressed={mapMode === '3d'} onClick={() => setMapMode('3d')}><Box size={14} /> 3D</button>
+            <button type="button" aria-pressed={mapMode === '2d'} onClick={() => setMapMode('2d')}><Layers3 size={14} /> 2D</button>
+          </div>
+          <nav aria-label="Navigasi utama">
+            <a href="#cara-donasi">Cara berdonasi</a>
+          </nav>
+          <a className="campus-donate" href={KITABISA_URL} target="_blank" rel="noopener noreferrer"><Heart size={16} /> <span>Ikut berdampak</span></a>
+        </header>
+
+        <div className="campus-float campus-stats" aria-label="Ringkasan sekolah">
+          <div><strong>6</strong><span>Jenis ruangan</span></div>
+          <div><strong>{CAMPUS_LOCATIONS.length}</strong><span>Lokasi di peta</span></div>
+          <div><strong>{NEEDS.length}</strong><span>Kebutuhan</span></div>
+        </div>
+
+        <aside className="campus-float campus-detail" data-open={selectedRoom ? 'true' : 'false'} aria-label="Detail kebutuhan ruangan">
+          {selectedRoom ? (
+            <>
+              <div className="campus-detail__eyebrow"><span><MapPin size={13} /> RUANG PILIHANMU</span><button type="button" className="campus-icon-button" aria-label="Tutup detail ruangan" onClick={() => setSelectedRoomId(null)}><X size={17} /></button></div>
+              <div className="campus-detail__room-icon"><School size={26} strokeWidth={1.5} /></div>
+              <h2 ref={detailHeading} tabIndex={-1}>{selectedRoom.name}</h2>
+              <p className="campus-detail__intro">Dukungan kecilmu membuka lebih banyak kesempatan untuk belajar dan bertumbuh.</p>
+              <div className="campus-detail__divider" />
+              <div className="campus-detail__section-title"><h3>Kebutuhan ruangan</h3><span>{roomNeeds.length}</span></div>
+              {roomNeeds.length > 0 ? (
+                <>
+                  <p className="campus-sample-note"><Info size={13} /> Data contoh · belum terverifikasi</p>
+                  <ul className="campus-needs">
+                    {roomNeeds.map((need) => (
+                      <li key={need.id}><span className="campus-need-check"><Check size={13} /></span><div><strong>{need.name}</strong><span>Estimasi contoh</span></div><b>{currency(need.targetAmount)}</b></li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <div className="campus-empty-needs"><Info size={18} /><p>Rincian kebutuhan ruangan ini belum tersedia.</p></div>
+              )}
+              <div className="campus-detail__donation">
+                <p>Satu dukungan, banyak kesempatan.</p>
+                <a className="campus-donate campus-donate--full" href={KITABISA_URL} target="_blank" rel="noopener noreferrer"><Heart size={16} /> Donasi melalui Kitabisa <ExternalLink size={14} /></a>
+              </div>
+            </>
+          ) : (
+            <div className="campus-detail__welcome">
+              <span className="campus-eyebrow">SETIAP RUANG PUNYA CERITA</span>
+              <div className="campus-welcome-art" aria-hidden="true"><div /><School size={53} strokeWidth={1} /><span><Heart size={17} /></span></div>
+              <h2>Kenali ruangnya.<br />Jadi bagian ceritanya.</h2>
+              <p>Pilih penanda atau klik bangunan untuk melihat kebutuhan.</p>
+              <div className="campus-welcome-step"><span>01</span><div><strong>Jelajahi sekolah</strong></div><Rotate3D size={18} /></div>
+              <div className="campus-welcome-step"><span>02</span><div><strong>Pilih ruangan</strong></div><MousePointer2 size={18} /></div>
+              <div className="campus-welcome-step"><span>03</span><div><strong>Berikan dukungan</strong></div><HandHeart size={18} /></div>
+            </div>
+          )}
+        </aside>
+
+        <nav id="ruangan" className="campus-float campus-room-dock" aria-label="Pilih ruangan tanpa menggunakan peta">
+          <span>JELAJAHI RUANGAN</span>
+          {ROOMS.map((room) => <button key={room.id} type="button" aria-pressed={selectedRoomId === room.id} onClick={() => selectRoom(room.id)}>{room.name}</button>)}
+        </nav>
+
+        <a className="campus-float campus-scroll-cue" href="#cara-donasi">Info donasi <ArrowDown size={14} /></a>
       </section>
 
-      {selectedRoom && (
-        <div className="fixed inset-x-0 bottom-0 z-50 bg-white border-t border-gray-200 shadow-2xl p-6 md:relative md:inset-auto md:border md:rounded-lg md:shadow-none">
-          <div className="max-w-3xl mx-auto">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <h2 className="text-2xl font-bold">{selectedRoom.name}</h2>
-                <p className="text-gray-500">{selectedRoom.type}</p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => setSelectedRoomId(null)}>Tutup</Button>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Kebutuhan:</h3>
-              {roomNeeds.length > 0 ? (
-                <div className="grid gap-4">
-                  {roomNeeds.map((need: Need) => (
-                    <div key={need.id} className="p-4 border rounded-md bg-gray-50 flex justify-between items-center">
-                      <div className="flex-1 mr-4">
-                        <p className="font-medium">{need.name}</p>
-                        <p className="text-sm text-gray-600 mb-2">
-                          Terkumpul: <span className="font-semibold text-accent">Rp{need.currentAmount.toLocaleString('id-ID')}</span> / Rp{need.targetAmount.toLocaleString('id-ID')}
-                        </p>
-                        <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
-                          <div 
-                            className="bg-accent h-full" 
-                            style={{ width: `${Math.min((need.currentAmount / need.targetAmount) * 100, 100)}%` }} 
-                          />
-                        </div>
-                      </div>
-                      <Button size="sm" onClick={() => handleDonate(selectedRoom.id, need.id)}>Donasi</Button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-500 italic text-center py-4">Tidak ada kebutuhan aktif.</p>
-              )}
-              
-              <div className="pt-4 border-t">
-                <Button className="w-full" variant="outline" onClick={() => handleDonate(selectedRoom.id)}>
-                  Donasi untuk Ruangan Ini (Umum)
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <PublicNotices />
-
-      <SchoolInfo />
-
-      <DonationFormModal 
-        isOpen={isDonationModalOpen}
-        onClose={() => setIsDonationModalOpen(false)}
-        initialRoomId={donationInitial.roomId}
-        initialNeedId={donationInitial.needId}
-        initialRoomName={donationInitial.roomName}
-        initialNeedName={donationInitial.needName}
-        roomsFromDB={roomsFromDB}
-        onSuccess={handleDonationSuccess}
-      />
-
-      <SuccessModal 
-        isOpen={isSuccessModalOpen}
-        onClose={handleSuccessClose}
-        donationData={donationData}
-      />
-    </main>
+      <main className="campus-main">
+        <section id="cara-donasi" className="campus-impact" aria-labelledby="donation-title">
+          <div className="campus-impact__icon"><HandHeart size={28} strokeWidth={1.4} /></div>
+          <div><p className="campus-eyebrow">KESEMPATAN ITU BISA KITA BANGUN</p><h2 id="donation-title">Ruang yang lebih baik.</h2><p>Pilih ruangan, kenali kebutuhannya, lalu lanjutkan donasi di Kitabisa.</p></div>
+          <a href={KITABISA_URL} target="_blank" rel="noopener noreferrer">Dukung sekolah kami <ArrowRight size={16} /></a>
+        </section>
+        <div className="campus-public-info"><PublicNotices /><SchoolInfo /></div>
+        <footer className="campus-footer"><span>DOES University</span><span>Tempat belajar. Ruang bertumbuh.</span><span>Dibangun bersama kepedulian <Heart size={11} /></span></footer>
+      </main>
+    </div>
   );
 }

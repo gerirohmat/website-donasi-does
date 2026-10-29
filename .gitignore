@@ -3,3 +3,9 @@
 !.env.example
 dist/
 node_modules/
+
+# File kerja Blender (besar, bukan aset website)
+*.blend
+*.blend1
+maps/**/*_log.txt
+maps/**/*_stdout.txt
