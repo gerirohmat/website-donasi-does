@@ -20,20 +20,20 @@ export default function PublicNotices() {
     setLoading(false);
   };
 
-  if (loading) return <div className="text-center py-4">Memuat...</div>;
+  if (loading) return <p role="status" className="py-4 text-center text-sm text-muted-foreground">Memuat pemberitahuan…</p>;
   if (notices.length === 0) return null;
 
   return (
-    <section className="max-w-4xl mx-auto my-8 px-4">
-      <h2 className="text-2xl font-bold mb-6">Pemberitahuan Pengalihan Dana</h2>
-      <div className="space-y-4">
+    <section aria-labelledby="notices-title">
+      <h2 id="notices-title" className="mb-4 text-xl font-semibold tracking-tight">Pemberitahuan Pengalihan Dana</h2>
+      <div className="grid gap-4 md:grid-cols-2">
         {notices.map(notice => (
-          <Card key={notice.id} className="border-l-4 border-l-accent">
+          <Card key={notice.id} className="rounded-[var(--radius-lg)] border-l-4 border-l-accent">
             <CardHeader>
               <CardTitle className="text-lg">{notice.judul}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-700 whitespace-pre-wrap">{notice.isi}</p>
+              <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{notice.isi}</p>
             </CardContent>
           </Card>
         ))}

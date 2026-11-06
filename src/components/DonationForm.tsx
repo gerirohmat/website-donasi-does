@@ -137,14 +137,14 @@ export default function DonationForm({ initialRoomId, initialNeedId, initialRoom
   const effectiveNeedName = selectedNeedName || needs.find(n => n.id === selectedNeed)?.nama || '';
 
   return (
-    <section className="max-w-xl mx-auto my-12 p-8 border rounded-xl shadow-lg bg-white space-y-6">
+    <section className="max-w-xl mx-auto my-12 p-8 border rounded-xl shadow-lg bg-card space-y-6">
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-bold">Lakukan Donasi</h2>
-        <p className="text-sm text-gray-500 italic">SIMULASI: Tidak ada dana nyata yang ditarik.</p>
+        <p className="text-sm text-muted-foreground italic">SIMULASI: Tidak ada dana nyata yang ditarik.</p>
       </div>
 
       {submitted && (
-        <div className="p-4 bg-green-50 border border-green-200 text-green-800 rounded-lg animate-in fade-in duration-500">
+        <div className="p-4 bg-success/10 border border-success/30 text-success rounded-lg animate-in fade-in duration-500">
           Donasi Anda telah tercatat! Silakan ikuti instruksi pembayaran yang akan muncul.
         </div>
       )}
@@ -216,7 +216,7 @@ export default function DonationForm({ initialRoomId, initialNeedId, initialRoom
 
         {!anonymous && (
           <div className="space-y-2">
-            <label className="text-sm font-medium">Nama Donatur <span className="text-red-500">*</span></label>
+            <label className="text-sm font-medium">Nama Donatur <span className="text-destructive">*</span></label>
             <Input 
               type="text" 
               value={donorName} 
@@ -226,9 +226,9 @@ export default function DonationForm({ initialRoomId, initialNeedId, initialRoom
               }}
               required={!anonymous}
               placeholder="Masukkan nama lengkap"
-              className={nameError ? "border-red-500" : ""}
+              className={nameError ? "border-destructive" : ""}
             />
-            {nameError && <p className="text-xs text-red-500">{nameError}</p>}
+            {nameError && <p className="text-xs text-destructive">{nameError}</p>}
           </div>
         )}
 

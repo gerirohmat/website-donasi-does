@@ -2,35 +2,152 @@
 @tailwind components;
 @tailwind utilities;
 
+.school-map { margin: 0; }
+.school-map__canvas { position: relative; background: #c8ccca; border-radius: 0.75rem; overflow: hidden; }
+.school-map__image { display: block; width: 100%; height: auto; }
+.school-map__marker {
+  position: absolute;
+  transform: translate(-50%, -22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 15px 2px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  color: white;
+}
+.school-map__dot {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff1717;
+  box-shadow: 0 0 0 5px rgb(255 150 150 / 55%);
+}
+.school-map__dot::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 2px solid #ff5555;
+  border-radius: inherit;
+  animation: school-map-pulse 1.8s ease-out infinite;
+}
+.school-map__label {
+  display: block;
+  max-width: 78px;
+  margin-top: 6px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 65%);
+  font-size: clamp(9px, 1.4vw, 12px);
+  line-height: 1.2;
+  font-weight: 700;
+  text-align: center;
+}
+.school-map__marker:hover .school-map__label,
+.school-map__marker[aria-pressed='true'] .school-map__label { background: #a51320; }
+.school-map__marker:focus-visible { outline: 3px solid white; outline-offset: 4px; background: rgb(0 0 0 / 45%); }
+.school-map__marker[aria-pressed='true'] .school-map__dot { box-shadow: 0 0 0 5px rgb(255 150 150 / 75%), 0 0 0 8px white; }
+.school-map__caption { margin-top: 12px; color: #4b5563; font-size: 14px; text-align: center; }
+@keyframes school-map-pulse {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-map__dot::before { animation: none; }
+}
+
+/*
+ * Design tokens — acuan: design-system/does-university/MASTER.md
+ * Tema tetap gelap + aksen merah (README §7). Netral slate, kontras teks >= 4.5:1.
+ * Nilai berupa "R G B" agar bisa dipakai dengan alpha: rgb(var(--x) / 50%).
+ */
 @layer base {
   :root {
-    --background: #ffffff;
-    --foreground: #000000;
-    --border: #e5e7eb;
-    --input: #f3f4f6;
-    --ring: #3b82f6;
+    /* Permukaan */
+    --background: 12 16 22;        /* #0c1016 */
+    --foreground: 232 237 244;     /* #e8edf4 */
+    --card: 18 26 37;              /* #121a25 */
+    --card-foreground: 232 237 244;
+    --elevated: 26 36 50;          /* #1a2432 — chip, stat, input */
+    --secondary: 30 40 54;         /* #1e2836 */
+    --secondary-foreground: 226 232 240;
+    --muted: 30 40 54;
+    --muted-foreground: 163 177 196; /* #a3b1c4 — 7:1 di atas card */
+
+    /* Garis & fokus */
+    --border: 48 58 73;            /* #303a49 — pemisah dekoratif */
+    --input: 99 113 138;           /* #63718a — batas kontrol, 3:1 */
+    --ring: 253 164 175;           /* #fda4af */
+
+    /* Merek (merah) */
+    --primary: 181 43 56;          /* #b52b38 — teks putih 6.3:1 */
+    --primary-hover: 207 56 70;    /* #cf3846 */
+    --primary-foreground: 255 255 255;
+    --accent: 251 178 189;         /* #fbb2bd — teks aksen di atas gelap */
+    --accent-foreground: 69 10 10;
+    --accent-surface: 89 45 58;    /* #592d3a — latar terpilih */
+
+    /* Status (selalu dipasangkan dengan ikon/teks) */
+    --destructive: 248 113 113;
+    --destructive-foreground: 69 10 10;
+    --success: 74 222 128;
+    --warning: 226 189 136;        /* #e2bd88 */
+    --info: 125 175 245;
+
+    /* Skala */
     --radius: 0.625rem;
-    --primary: #000000;
-    --primary-foreground: #ffffff;
-    --secondary: #f3f4f6;
-    --secondary-foreground: #000000;
-    --accent: #ff0000;
-    --accent-foreground: #ffffff;
-    --muted: #f9fafb;
-    --muted-foreground: #6b7280;
-    --card: #ffffff;
-    --card-foreground: #000000;
-  }
-
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
+    --radius-lg: 14px;
+    --shadow-float: 0 10px 30px rgb(0 0 0 / 40%);
+    --shadow-sm: 0 4px 14px rgb(0 0 0 / 25%);
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --dur-fast: 150ms;
+    --dur-base: 220ms;
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
   html {
-    @apply font-sans;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  * { @apply border-border; }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  button, [role='button'], a, summary, select { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+
+  :focus-visible { outline: 2px solid rgb(var(--ring)); outline-offset: 2px; }
+}
+
+@layer components {
+  /* Kontrol form bersama: Input, select, textarea. Tinggi 44px (target sentuh). */
+  .form-control {
+    @apply flex min-h-11 w-full rounded-lg border bg-elevated px-3 text-base text-foreground transition-colors duration-150 placeholder:text-muted-foreground sm:text-sm;
+    border-color: rgb(var(--input));
+  }
+  .form-control:hover { border-color: rgb(var(--muted-foreground)); }
+  .form-control:focus-visible { outline: 2px solid rgb(var(--ring)); outline-offset: 1px; border-color: rgb(var(--ring)); }
+  .form-control:disabled { cursor: not-allowed; opacity: .5; }
+  .form-control[aria-invalid='true'] { border-color: rgb(var(--destructive)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
 }

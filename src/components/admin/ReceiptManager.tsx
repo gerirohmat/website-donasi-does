@@ -43,22 +43,22 @@ export default function ReceiptManager() {
   };
 
   return (
-    <section className="space-y-4 border-t pt-6">
+    <section className="space-y-4 rounded-[var(--radius-lg)] border bg-card p-5 sm:p-6">
       <h3 className="text-lg font-semibold">Penerimaan Dana Manual</h3>
-      <form onSubmit={handleCreate} className="bg-gray-50 p-4 rounded-lg space-y-3">
-        <div>
-          <label className="block text-sm font-medium mb-1">Referensi Eksternal</label>
+      <form onSubmit={handleCreate} className="space-y-4 rounded-lg border bg-background/40 p-4">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">Referensi Eksternal</span>
           <Input type="text" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Cth: TRF-2026-001" required />
-        </div>
+        </label>
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-medium mb-1">Bruto (Rp)</label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium">Bruto (Rp)</span>
             <Input type="number" value={gross} onChange={(e) => setGross(Number(e.target.value))} required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Biaya Admin (Rp)</label>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium">Biaya Admin (Rp)</span>
             <Input type="number" value={fee} onChange={(e) => setFee(Number(e.target.value))} />
-          </div>
+          </label>
         </div>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? 'Menyimpan...' : 'Catat Penerimaan'}
@@ -70,17 +70,17 @@ export default function ReceiptManager() {
         {receipts.length > 0 ? (
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {receipts.map(r => (
-              <div key={r.id} className="p-3 border rounded bg-white text-sm">
+              <div key={r.id} className="rounded-lg border bg-elevated/50 p-3 text-sm">
                 <div className="flex justify-between items-start">
                   <span className="font-medium">{r.external_reference}</span>
                   <span className="text-accent font-semibold">Rp{r.net_rupiah}</span>
                 </div>
-                <p className="text-gray-600 text-xs mt-1">Bruto: Rp{r.gross_rupiah} | Biaya: Rp{r.fee_rupiah}</p>
+                <p className="text-muted-foreground text-xs mt-1">Bruto: Rp{r.gross_rupiah} | Biaya: Rp{r.fee_rupiah}</p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 italic text-center py-4">Tidak ada penerimaan</p>
+          <p className="text-muted-foreground italic text-center py-4">Tidak ada penerimaan</p>
         )}
       </div>
     </section>

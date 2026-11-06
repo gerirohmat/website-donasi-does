@@ -49,31 +49,31 @@ export default function AllocationManager() {
   };
 
   return (
-    <section className="space-y-4 border-t pt-6">
+    <section className="space-y-4 rounded-[var(--radius-lg)] border bg-card p-5 sm:p-6">
       <h3 className="text-lg font-semibold">Alokasi Dana ke Ruangan</h3>
-      <form onSubmit={handleAllocate} className="bg-gray-50 p-4 rounded-lg space-y-3">
-        <div>
-          <label className="block text-sm font-medium mb-1">Penerimaan</label>
-          <select value={selectedReceipt} onChange={(e) => setSelectedReceipt(e.target.value)} required className="w-full p-2 border rounded">
+      <form onSubmit={handleAllocate} className="space-y-4 rounded-lg border bg-background/40 p-4">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">Penerimaan</span>
+          <select value={selectedReceipt} onChange={(e) => setSelectedReceipt(e.target.value)} required className="form-control">
             <option value="">Pilih Penerimaan</option>
             {receipts.map(r => (
               <option key={r.id} value={r.id}>Ref: {r.external_reference} | Net: Rp{r.net_rupiah}</option>
             ))}
           </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Ruangan</label>
-          <select value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)} required className="w-full p-2 border rounded">
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">Ruangan</span>
+          <select value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)} required className="form-control">
             <option value="">Pilih Ruangan</option>
             {rooms.map(r => (
               <option key={r.id} value={r.id}>{r.nama}</option>
             ))}
           </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Jumlah Alokasi (Rp)</label>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">Jumlah Alokasi (Rp)</span>
           <Input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} required />
-        </div>
+        </label>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? 'Mengalokasikan...' : 'Alokasikan'}
         </Button>
@@ -84,7 +84,7 @@ export default function AllocationManager() {
         {allocations.length > 0 ? (
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {allocations.map(a => (
-              <div key={a.id} className="p-3 border rounded bg-white text-sm">
+              <div key={a.id} className="rounded-lg border bg-elevated/50 p-3 text-sm">
                 <div className="flex justify-between">
                   <span className="font-medium">Ruangan ID: {a.room_id?.substring(0, 8)}</span>
                   <span className="text-accent font-semibold">Rp{a.amount_rupiah}</span>
@@ -93,7 +93,7 @@ export default function AllocationManager() {
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 italic text-center py-4">Tidak ada alokasi</p>
+          <p className="text-muted-foreground italic text-center py-4">Tidak ada alokasi</p>
         )}
       </div>
     </section>

@@ -38,22 +38,22 @@ export default function PaymentInstructionsModal({ isOpen, onClose, donationData
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">Permintaan donasi dibuat</DialogTitle>
-          <DialogDescription className="text-sm text-gray-500">
+          <DialogDescription className="text-sm text-muted-foreground">
             Silakan selesaikan pembayaran untuk melanjutkan donasi Anda
           </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4 py-2">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex gap-2">
-            <Info className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-800">
+          <div className="bg-info/10 border border-info/30 rounded-lg p-3 flex gap-2">
+            <Info className="h-5 w-5 text-info flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-foreground">
               Donasi Anda untuk <span className="font-semibold">{donationData.roomName || 'ruangan'}</span>
               {donationData.needName && ` - ${donationData.needName}`}
             </p>
           </div>
 
           <div className="bg-accent/5 border-2 border-accent/20 p-4 rounded-lg">
-            <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold mb-1">Nominal Transfer</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold mb-1">Nominal Transfer</p>
             <div className="flex justify-between items-center">
               <span className="text-2xl font-bold text-accent">Rp{donationData.amount.toLocaleString('id-ID')}</span>
               <Button 
@@ -64,7 +64,7 @@ export default function PaymentInstructionsModal({ isOpen, onClose, donationData
               >
                 {copiedField === 'amount' ? (
                   <>
-                    <Check className="h-4 w-4 text-green-500" />
+                    <Check className="h-4 w-4 text-success" />
                     <span className="text-xs">Tersalin</span>
                   </>
                 ) : (
@@ -77,18 +77,18 @@ export default function PaymentInstructionsModal({ isOpen, onClose, donationData
             </div>
           </div>
 
-          <div className="space-y-3 border rounded-lg p-4 bg-gray-50">
+          <div className="space-y-3 border rounded-lg p-4 bg-elevated/60">
             <h3 className="font-semibold text-sm">Instruksi Transfer Bank</h3>
             
             <div className="space-y-2">
               <div>
-                <p className="text-xs text-gray-500 mb-1">Bank Tujuan</p>
+                <p className="text-xs text-muted-foreground mb-1">Bank Tujuan</p>
                 <p className="font-semibold">{bankName}</p>
               </div>
 
               <div>
-                <p className="text-xs text-gray-500 mb-1">Nomor Rekening</p>
-                <div className="flex justify-between items-center bg-white border rounded p-2">
+                <p className="text-xs text-muted-foreground mb-1">Nomor Rekening</p>
+                <div className="flex justify-between items-center bg-card border rounded p-2">
                   <span className="font-mono font-semibold">{accountNumber}</span>
                   <Button 
                     variant="ghost" 
@@ -96,7 +96,7 @@ export default function PaymentInstructionsModal({ isOpen, onClose, donationData
                     onClick={() => copyToClipboard(accountNumber, 'account')}
                   >
                     {copiedField === 'account' ? (
-                      <Check className="h-4 w-4 text-green-500" />
+                      <Check className="h-4 w-4 text-success" />
                     ) : (
                       <Copy className="h-4 w-4" />
                     )}
@@ -105,12 +105,12 @@ export default function PaymentInstructionsModal({ isOpen, onClose, donationData
               </div>
 
               <div>
-                <p className="text-xs text-gray-500 mb-1">Atas Nama</p>
+                <p className="text-xs text-muted-foreground mb-1">Atas Nama</p>
                 <p className="font-semibold">{accountName}</p>
               </div>
             </div>
 
-            <div className="bg-yellow-50 border border-yellow-200 rounded p-3 text-xs text-gray-700 mt-3">
+            <div className="bg-warning/10 border border-warning/30 rounded p-3 text-xs text-muted-foreground mt-3">
               <p className="font-semibold mb-1">Penting:</p>
               <ul className="list-disc list-inside space-y-0.5">
                 <li>Transfer dengan nominal yang tepat</li>

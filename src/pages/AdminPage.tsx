@@ -25,21 +25,21 @@ export default function AdminPage() {
   if (!session) return <AdminLogin onLogin={() => window.location.reload()} />;
 
   return (
-    <main className="max-w-5xl mx-auto p-6 space-y-10">
-      <header className="flex justify-between items-center border-b pb-4">
+    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard Pengurus</h1>
-          <p className="text-gray-600">Manajemen konten dan dana sekolah</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Dashboard Pengurus</h1>
+          <p className="mt-1 text-muted-foreground">Manajemen konten dan dana sekolah</p>
         </div>
         <Button variant="outline" onClick={() => supabase.auth.signOut()}>Keluar</Button>
       </header>
 
-      <section className="grid md:grid-cols-2 gap-8">
-        <div className="space-y-8">
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
           <ChannelConfig />
           <ReceiptManager />
         </div>
-        <div className="space-y-8">
+        <div className="space-y-6">
           <RoomManager />
           <AllocationManager />
         </div>
