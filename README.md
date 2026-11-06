@@ -1,6 +1,8 @@
-# Donasi Sekolah — DOES University
+﻿# Donasi Sekolah — DOES University
 
-Status: spesifikasi disetujui untuk persiapan prototype. Belum ada kode aplikasi dan belum ada izin mengaktifkan donasi sungguhan.
+Status: prototype berjalan (peta 3D/2D, panel kebutuhan contoh, tautan Kitabisa, kerangka admin Supabase). Donasi nyata belum diaktifkan.
+
+**Cara menjalankan & setup database baru:** lihat [`docs/setup.md`](docs/setup.md). Ringkasnya: `npm install` → salin `.env.example` ke `.env` → `npm run dev`.
 
 README ini adalah sumber kebenaran tunggal proyek. Developer dan AI agent WAJIB membacanya sebelum mengubah kode. Jika instruksi chat bertentangan dengan dokumen ini, berhenti dan tanyakan keputusan pemilik proyek. Jangan mengubah scope atau mengisi keputusan yang belum ditentukan dengan asumsi. Setelah keputusan diberikan, perbarui bagian yang terkait sebelum implementasi.
 
@@ -17,7 +19,8 @@ Pengurus sekolah menggunakan dashboard untuk mengelola kebutuhan, memverifikasi 
 | Topik | Keputusan |
 | --- | --- |
 | Pembayaran awal | Manual; tidak ada integrasi payment gateway atau Midtrans |
-| Denah awal | SVG sementara; diganti dengan SVG sekolah yang diberikan pemilik |
+| Peta 3D | Permintaan pemilik 18 Oktober 2026: gabungkan GLB Kelas dan SMIREALIS dalam satu viewer interaktif (putar, zoom, klik bangunan/penanda). Panel membuka kebutuhan dan petunjuk campaign Kitabisa. Denah PNG tetap tersedia sebagai pilihan 2D. Lihat `docs/campus-3d.md`. |
+| Denah awal | Keputusan pemilik 4 Oktober 2026: gunakan `maps/map-sekolah.png` dengan indikator merah beranimasi dan nama ruangan mengikuti `maps/map-sekolah-indikator.png`. Aset website di `public/maps/map-sekolah.png`; tujuh indikator membuka enam detail ruangan, kedua asrama menggunakan detail Asrama yang sama. |
 | Kanal nyata | Rekening/QRIS sekolah dan tautan campaign; detail layanan dan instruksi belum diberikan |
 | Hosting | Belum ditentukan; harus diputuskan sebelum deployment |
 | Persetujuan konten | Editor dan approver; aturan boleh/tidaknya menyetujui perubahan sendiri masih perlu konfirmasi |
@@ -44,7 +47,7 @@ Keputusan tertunda hanya menghentikan tugas yang bergantung padanya. Tugas indep
 
 ### Non-Goals versi awal
 
-- Akun donatur, donasi rutin, map 3D, notifikasi WhatsApp/email, dan banyak sekolah.
+- Akun donatur, donasi rutin, notifikasi WhatsApp/email, dan banyak sekolah.
 - Integrasi Midtrans/payment gateway, sinkronisasi bank, pembacaan QRIS otomatis, dan sinkronisasi campaign otomatis.
 - Nama donatur di halaman publik.
 - Laporan pengerjaan lengkap, galeri sebelum/sesudah, atau sistem akuntansi penuh.
@@ -73,7 +76,7 @@ Rujukan paket Supabase: https://supabase.com/pricing. Batas paket dan ketentuan 
 
 ## 4. Struktur Folder & Arsitektur
 
-Struktur berikut adalah rancangan, bukan folder yang sudah dibuat:
+Struktur berikut adalah rancangan awal; struktur aktual saat ini: `src/pages`, `src/components`, `src/domain`, `src/services`, `src/lib`, `src/styles`, `supabase/migrations`.
 
 ```text
 README.md
@@ -113,7 +116,7 @@ Prototype memakai service mock dengan bentuk data yang sama seperti kontrak serv
 
 ### A. Beranda dan denah — wajib prototype
 
-- **Input:** SVG, daftar ruangan, ID area yang dipilih.
+- **Input:** gambar peta PNG asli dengan tombol indikator, daftar ruangan, ID area yang dipilih. Posisi indikator dalam persen mengikuti ukuran gambar; animasi dinonaktifkan untuk preferensi reduced motion.
 - **Proses:** hubungkan setiap area dengan `room.id`; tampilkan nama dan warna pembeda, sediakan daftar alternatif.
 - **Output:** ketukan/klik membuka panel ruangan yang sesuai.
 - **Kriteria:** enam jenis area tersedia pada denah sementara; area bisa dipilih dengan sentuhan dan keyboard; warna bukan satu-satunya penanda; ID tidak dikenal tidak menyebabkan crash.
@@ -210,6 +213,7 @@ Keunikan referensi transaksi harus mempertimbangkan kanal. Mekanisme koreksi, st
 - Tidak ada dependency baru, perubahan database, penghapusan file, commit, deployment, atau layanan berbayar tanpa izin eksplisit.
 - Jangan memakai framework UI tambahan, backend terpisah, atau payment gateway tanpa perubahan spesifikasi yang disetujui.
 - Branding: hitam dan putih dengan aksen merah. Teks bahasa Indonesia; nama variabel/fungsi berbahasa Inggris agar konsisten dengan ekosistem kode.
+- UI: warna, radius, bayangan, dan durasi transisi diambil dari token di `src/index.css` (dipakai Tailwind dan `src/styles/campus.css`); jangan menulis hex baru langsung di komponen. Aturan tipografi, target sentuh, dan aksesibilitas mengikuti `design-system/does-university/MASTER.md` (dihasilkan skill `ui-ux-pro-max` di `.claude/skills/`), kecuali paletnya — palet tetap gelap + merah sesuai baris di atas.
 - Komponen memakai PascalCase; fungsi/variabel camelCase; tabel/kolom database snake_case. Hindari `any` tanpa alasan tertulis.
 - Pisahkan pemformatan uang, perhitungan saldo, dan tampilan. Semua aturan uang diperiksa di server.
 - Supabase RLS wajib: publik hanya membaca konten disetujui dan agregat aman; data penerimaan, bukti, dan audit hanya untuk pengurus yang berwenang.
@@ -260,72 +264,3 @@ Kasus penting: nilai nol/negatif/desimal ditolak; nominal cepat benar; request t
 6. Fitur data diuji dengan peran yang benar; rahasia/data privat tidak bocor.
 7. Dokumen dan checklist sesuai hasil; hasil tes dan keterbatasan dilaporkan.
 8. Pemilik menerima hasil sebelum lanjut fase. Kelulusan tes bukan izin deployment.
-
-## 10. Roadmap Tahapan
-
-Kerjakan satu fase sampai selesai dan disetujui sebelum fase berikutnya. Jangan melakukan implementasi fase lanjutan untuk menghindari keputusan yang belum dibuat.
-
-### Fase 0 — Spesifikasi dan kontrak
-
-- [x] Menulis README berdasarkan keputusan pemilik.
-- [ ] Pemilik meninjau README, termasuk keputusan tertunda.
-- [ ] Tetapkan aturan approver boleh/tidaknya menyetujui revisi sendiri sebelum implementasi admin.
-- [ ] Buat checklist tugas berdasarkan dokumen ini setelah mendapat izin.
-
-**Selesai:** scope diterima; setiap tugas berikutnya memiliki batas dan kriteria.
-
-### Fase 1 — Fondasi prototype
-
-1. Ajukan versi Node, package manager, dan daftar dependency beserta alasan.
-2. Setelah izin, inisialisasi React/Vite/TypeScript, lint, format, dan script pemeriksaan.
-3. Buat token warna hitam/putih/merah dan layout responsif dasar.
-4. Buat tipe data, service mock, fixtures enam area, dan SVG sementara.
-
-**Selesai:** aplikasi lokal berjalan; build dan pemeriksaan lulus; data simulasi diberi label; tidak ada koneksi pembayaran nyata.
-
-### Fase 2 — Pengalaman publik prototype
-
-1. Tampilkan SVG dan hubungkan satu area ke panel; uji sebelum menambah area lain.
-2. Lengkapi enam area dan daftar alternatif.
-3. Lengkapi panel ruangan, biaya, target, progres, dan pilihan kebutuhan.
-4. Tambahkan form nominal cepat/bebas dan pilihan anonim.
-5. Tambahkan instruksi simulasi, status simulasi, dan penutupan target.
-6. Periksa mobile/desktop, keyboard, dan keadaan error.
-
-**Selesai:** alur memilih ruangan sampai simulasi donasi dapat ditinjau tanpa pembayaran nyata.
-
-### Fase 3 — Data dan admin
-
-1. Selesaikan kontrak skema, aturan revision/approval, status, RLS, dan perhitungan saldo.
-2. Ajukan penggunaan Supabase dan migrasi; jalankan hanya setelah persetujuan.
-3. Buat login pengurus tanpa pendaftaran publik.
-4. Buat pengelolaan ruangan, foto, kebutuhan, dan item biaya satu modul setiap tugas.
-5. Buat draft → pengajuan → persetujuan → publikasi.
-6. Buat penerimaan, alokasi, audit, dan penyesuaian; uji izin serta konsistensi.
-
-**Selesai:** pengurus dapat mengelola konten; publik melihat konten disetujui; model dana teruji dengan data uji.
-
-### Fase 4 — Jalur donasi manual
-
-1. Minta nama layanan dan instruksi rekening/QRIS/campaign, tanpa kredensial rahasia.
-2. Tetapkan pencocokan transaksi, field privat/bukti, token status, penanganan campaign, biaya aktual, dan aturan koreksi bersama pemilik.
-3. Implementasikan request dan instruksi manual dengan data uji.
-4. Implementasikan verifikasi penerimaan dan alokasi admin secara atomik.
-5. Implementasikan pemberitahuan pengalihan dan tautan Instagram.
-6. Jalankan alur ujung ke ujung termasuk transaksi ganda, dana berlebih, pembatalan, dan dua admin bersamaan.
-
-**Selesai:** pencatatan manual dapat digunakan dan ditelusuri; progres hanya berasal dari penerimaan terverifikasi. Belum otomatis menerima izin peluncuran.
-
-### Fase 5 — Persiapan dan peluncuran terbatas
-
-1. Tentukan hosting gratis yang sesuai kebutuhan dan ketentuannya; konfirmasi sebelum membuat koneksi/deployment.
-2. Ganti denah sementara, foto, dan konten contoh dengan materi yang disetujui sekolah. Jika denah asli belum ada, konfirmasi apakah denah sementara boleh dipakai publik.
-3. Konfirmasi rekening/QRIS/tautan, hak admin, backup, prosedur verifikasi, dan informasi dana bersih.
-4. Lakukan pemeriksaan akhir, tulis panduan pengurus, dan ajukan hasil konkret untuk persetujuan.
-5. Deploy dan aktifkan donasi sungguhan hanya setelah izin eksplisit.
-
-**Selesai:** website publik berfungsi; pengurus memahami verifikasi dan pengalihan; tidak ada data simulasi yang dianggap donasi nyata.
-
-### Setelah MVP — memerlukan keputusan baru
-
-Integrasi pembayaran otomatis, laporan pengerjaan, galeri sebelum/sesudah, atau fitur lain hanya dapat masuk setelah perubahan scope disetujui dan README diperbarui. Tidak ada pekerjaan otomatis untuk fitur-fitur tersebut.
