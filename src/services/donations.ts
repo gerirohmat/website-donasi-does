@@ -35,7 +35,10 @@ export const donationService = {
       return { data: newRequest, error: null };
     } else {
       // Live logic
-      const { data, error } = await supabase.from('donation_requests').insert({
+      // Publik tidak punya izin SELECT pada donation_requests (RLS melindungi donor_name),
+      // jadi jangan pakai .select() setelah insert: id dibuat di sisi klien.
+      const newRequest = {
+        id: crypto.randomUUID(),
         room_id: input.roomId,
         need_id: input.needId || null,
         donor_name: input.anonymous ? null : input.donorName?.trim(),
@@ -43,9 +46,10 @@ export const donationService = {
         anonymous: input.anonymous,
         channel_id: input.channelId,
         status: 'pending'
-      }).select().single();
-      
-      return { data, error: error ? new Error(error.message) : null };
+      };
+      const { error } = await supabase.from('donation_requests').insert(newRequest);
+
+      return { data: error ? null : newRequest, error: error ? new Error(error.message) : null };
     }
   }
 };
