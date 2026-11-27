@@ -1,35 +1,40 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog"
-import DonationForm from "./DonationForm"
+import { useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
+import DonationForm from './DonationForm';
+import PaymentInstructions from './PaymentInstructions';
+import type { DonationRequest, PaymentChannel } from '../domain/donations';
+import type { Catalog } from '../services/catalog';
 
 interface DonationFormModalProps {
-  isOpen: boolean
-  onClose: () => void
-  initialRoomId?: string
-  initialNeedId?: string
-  roomsFromDB: any[]
-  onSuccess: (data: any) => void
-  initialRoomName?: string
-  initialNeedName?: string
+  isOpen: boolean;
+  onClose: () => void;
+  catalog: Catalog;
+  initialRoomId?: string | null;
+  initialNeedId?: string | null;
 }
 
-export default function DonationFormModal({ isOpen, onClose, initialRoomId, initialNeedId, roomsFromDB, onSuccess, initialRoomName, initialNeedName }: DonationFormModalProps) {
+export default function DonationFormModal({ isOpen, onClose, catalog, initialRoomId, initialNeedId }: DonationFormModalProps) {
+  const [submitted, setSubmitted] = useState<{ request: DonationRequest; channel: PaymentChannel } | null>(null);
+
+  // Every opening starts a fresh form.
+  useEffect(() => { if (isOpen) setSubmitted(null); }, [isOpen]);
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-xl p-0 overflow-hidden">
-        <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="text-2xl font-bold">Lakukan Donasi</DialogTitle>
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="pr-10">
+          <DialogTitle className="text-xl font-bold">{submitted ? 'Selesaikan pembayaran' : 'Donasi untuk ruangan'}</DialogTitle>
+          <DialogDescription>
+            {submitted ? 'Ikuti instruksi berikut. Pengurus akan mengonfirmasi dana yang masuk.' : 'Isi 4 langkah singkat, lalu bayar lewat QRIS atau transfer rekening yayasan.'}
+          </DialogDescription>
         </DialogHeader>
-        <div className="max-h-[85vh] overflow-y-auto">
-          <DonationForm 
-            initialRoomId={initialRoomId} 
-            initialNeedId={initialNeedId}
-            initialRoomName={initialRoomName}
-            initialNeedName={initialNeedName}
-            roomsFromDB={roomsFromDB}
-            onSuccess={onSuccess}
-          />
-        </div>
+        {isOpen && (submitted ? (
+          <PaymentInstructions request={submitted.request} channel={submitted.channel} onDone={onClose} />
+        ) : (
+          <DonationForm key={`${initialRoomId}-${initialNeedId}`} catalog={catalog} initialRoomId={initialRoomId} initialNeedId={initialNeedId}
+            onSubmitted={(request, channel) => setSubmitted({ request, channel })} />
+        ))}
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -69,11 +69,11 @@ Peringatan "Some chunks are larger than 500 kB" saat build itu normal (three.js 
 
 ## 4. Kondisi mode live yang perlu diketahui
 
-- `VITE_DATA_MODE` saat ini baru dipakai oleh `src/services/donations.ts`. Komponen admin serta `SchoolInfo` dan `PublicNotices` di beranda selalu membaca Supabase. Tanpa database, isinya kosong, tapi halaman tetap jalan. Peta dan panel kebutuhan di beranda masih memakai data mock dari `src/domain/`. Tombol donasi beranda mengarah ke Kitabisa. `DonationFormModal`/`DonationForm` ada di kode tapi belum dipasang di halaman mana pun.
-- Progres dana (`get_need_collected`, dll.) membaca tabel `allocations` yang hanya bisa dibaca admin. Kalau nanti progres mau ditampilkan publik dari database, perlu keputusan: fungsi agregat `SECURITY DEFINER` atau view publik.
+- `VITE_DATA_MODE` dipakai oleh `src/services/catalog.ts` dan `src/services/donations.ts`. Mode `mock` menyimpan donasi di localStorage browser dan membuka `/admin` tanpa login (label "Mode demo"). Mode `live` membaca kebutuhan, progress, dan metode pembayaran dari Supabase.
+- Donasi langsung (QRIS / rekening yayasan, konfirmasi manual admin) butuh migrasi `20261122000000_donasi_progress.sql`. Migrasi ini menambah kolom donatur, fungsi publik `get_public_room_progress`/`get_public_need_progress` (SECURITY DEFINER, hanya angka), `verify_donation_request`/`reject_donation_request`, serta bucket `donation-proofs` (privat) dan `payment-assets` (QRIS, publik). Rincian: `docs/tasks-donasi-progress.md`.
+- Setelah migrasi, buka `/admin` → **Metode Pembayaran** untuk mengunggah gambar QRIS dan mengisi rekening yayasan. Tanpa metode aktif, form donasi menampilkan "Belum ada metode pembayaran aktif".
 - Kolom `rooms.photo_path` sudah ada, tapi bucket Supabase Storage untuk foto belum dibuat.
-- `AllocationManager` masih insert langsung ke `allocations`. Fungsi `allocate_receipt` (yang mengecek sisa dana) sudah tersedia tapi belum dipanggil dari UI.
-- Belum ada policy UPDATE untuk `receipts`. Proses verifikasi (`verified_by`/`verified_at`) masih harus diputuskan alurnya.
+- `AllocationManager` masih insert langsung ke `allocations` (untuk penyesuaian manual). Donasi dari form dialokasikan otomatis oleh `verify_donation_request`.
 - Donasi nyata **tidak boleh** diaktifkan tanpa persetujuan pemilik (lihat README).
 
 ## 5. Yang tidak ada di repository

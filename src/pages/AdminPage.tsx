@@ -5,6 +5,8 @@ import RoomManager from '../components/admin/RoomManager';
 import ReceiptManager from '../components/admin/ReceiptManager';
 import AllocationManager from '../components/admin/AllocationManager';
 import ChannelConfig from '../components/admin/ChannelConfig';
+import DonationRequestsManager from '../components/admin/DonationRequestsManager';
+import { isMockMode } from '../lib/config';
 import { Button } from '../components/ui/button';
 
 export default function AdminPage() {
@@ -22,7 +24,8 @@ export default function AdminPage() {
     return () => subscription.unsubscribe();
   }, []);
 
-  if (!session) return <AdminLogin onLogin={() => window.location.reload()} />;
+  // Mode demo: data hanya ada di browser ini, jadi dashboard bisa dicoba tanpa akun.
+  if (!session && !isMockMode) return <AdminLogin onLogin={() => window.location.reload()} />;
 
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
@@ -31,19 +34,25 @@ export default function AdminPage() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Dashboard Pengurus</h1>
           <p className="mt-1 text-muted-foreground">Manajemen konten dan dana sekolah</p>
         </div>
-        <Button variant="outline" onClick={() => supabase.auth.signOut()}>Keluar</Button>
+        {session ? <Button variant="outline" onClick={() => supabase.auth.signOut()}>Keluar</Button> : <span className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">Mode demo · data di browser ini</span>}
       </header>
 
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <ChannelConfig />
-          <ReceiptManager />
-        </div>
-        <div className="space-y-6">
-          <RoomManager />
-          <AllocationManager />
-        </div>
-      </section>
+      <DonationRequestsManager />
+
+      {isMockMode ? (
+        <ChannelConfig />
+      ) : (
+        <section className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <ChannelConfig />
+            <ReceiptManager />
+          </div>
+          <div className="space-y-6">
+            <RoomManager />
+            <AllocationManager />
+          </div>
+        </section>
+      )}
     </main>
   );
 }
