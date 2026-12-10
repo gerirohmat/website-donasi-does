@@ -4,34 +4,55 @@ Diperbarui: 19 Oktober 2026. Permintaan pemilik: 18 Oktober 2026.
 
 ## Aset dan penggabungan
 
-Diperbarui 29 Oktober 2026: pemilik mengekspor ulang peta per bangunan di
-`maps/website map donation/`. Kelima GLB digabung menjadi satu aset website
-`public/maps/3d/campus.glb` (2.700.168 byte) oleh
-`maps/website map donation/merge_campus.py` (Blender 5.2, `-b --factory-startup`):
+Diperbarui 22 November 2026: pemilik mengekspor ulang peta per bangunan
+(versi `_web`, bertekstur dan berisi interior) di `maps/website map donation/`.
+File-file itu digabung menjadi satu aset website `public/maps/3d/campus.glb`
+(4.462.136 byte) oleh `maps/website map donation/merge_campus.py`
+(Blender 5.2, `-b --factory-startup`):
 
 ```
-blender -b --factory-startup --python merge_campus.py -- "<folder website map donation>" "<out>/campus.glb" "<folder render>"
+blender -b --factory-startup --python merge_campus.py -- "<folder website map donation>" "<out>/campus.glb" ["<folder render>"]
 ```
 
-| Sumber | Mesh di campus.glb | Isi |
+| Sumber | Node teratas di campus.glb | Isi |
 | --- | --- | --- |
-| `SMIRealisTingkat.glb` | `AULA` + `GROUND` | Aula dan sayap pantry; tapak tanah dipisah menjadi GROUND |
-| `KELAS.glb` | `KELAS` | Ruang kelas |
-| `STUDIO.glb` | `STUDIO` | Ruang mentor dan blok kecil di belakangnya |
-| `asrama.glb` | `ASRAMA` | Blok asrama kanan dan blok di depannya |
-| `toilet.glb` | `TOILET` | Toilet dan bangunan kecil di sampingnya |
+| `SMIRealisTingkat_web.glb` | `AULA` + `GROUND` | Aula, sayap pantry, interior; node `GROUND_PAVED` menjadi GROUND |
+| `KELAS_web.glb` | `KELAS` | Ruang kelas |
+| `STUDIO_web.glb` | `STUDIO` | Ruang mentor dan blok kecil di belakangnya |
+| `asrama_web_web.glb` | `ASRAMA` | Blok asrama kanan dan blok di depannya |
+| `toilet.glb` | `TOILET` | Toilet; belum ada ekspor `_web`, memakai file lama (dipulihkan dari git) |
 
-Kelima file sudah memiliki world coordinates yang selaras; skrip hanya
-menerapkan transform node, tanpa centering atau normalisasi skala. Skrip juga
-membuang ground duplikat dari STUDIO (z-fighting dengan ground utama) dan
-1.192 face nyasar sekitar 1,5 km dari ASRAMA, lalu memakai satu material per
-warna palet. File `.blend` dan GLB sumber tidak diubah. GLB lama
-(`kelas.glb`, `smirealis.glb`) dihapus dari `public/`; sumbernya tetap ada di
-`maps/maps-3d/`.
+Semua file memiliki world coordinates yang selaras; skrip tidak melakukan
+centering atau normalisasi skala. Setiap file berisi banyak objek, sehingga
+skrip membungkus semua objek satu file di bawah satu node (Empty) bernama
+bangunan. Viewer menamai bangunan dari node teratas, jadi kode tidak berubah.
+Skrip membuang node `Ground` seluas site (≥30 m di kedua sumbu) dari
+KELAS_web dan STUDIO_web karena menduplikasi GROUND (z-fighting). File `.blend`
+dan GLB sumber tidak diubah.
 
-ASRAMA berisi ±1,8 juta vertex (sebagian besar material MIDGRAY) dan
-merupakan bagian terberat. Jika performa HP kurang, optimasi ulang
-`asrama_lowpoly.blend` dengan budget segitiga lebih kecil.
+Agar pencahayaan seragam di semua bangunan, skrip menormalkan material
+(viewer tidak memakai environment map, sehingga permukaan logam/kaca tampak
+gelap atau belang):
+
+- vertex color (`COLOR_0/1`) dibuang; sebelumnya mewarnai dinding Asrama belang;
+- bagian tanpa material (31, 24 di antaranya Asrama) diberi `DEFAULT_SURFACE`
+  abu terang; tanpa ini glTF memakai metallic=1 sehingga tampak hitam;
+- Metallic, Transmission, Coat, Sheen, Anisotropic = 0; roughness minimal 0,5;
+- kaca bertransmission diganti alpha blend (alpha ≤ 0,35).
+
+Tekstur warna tetap dipakai.
+
+Palet seragam (22 November 2026): warna polos pada bagian struktural (objek
+≥3 m) dipetakan ke satu palet agar semua bangunan terlihat satu kompleks:
+atap/merah-oranye → `#b8473e`, putih → `#f1ede6`, abu terang → `#d6d3cd`,
+abu tua → `#8d9096`. Perabot interior dan material bertekstur tidak diubah;
+GROUND tidak diubah. Ubah `PALETTE` di `merge_campus.py` lalu jalankan ulang
+skrip untuk mengganti warna. Catatan: render debug Blender (Workbench) memakai
+warna viewport, jadi periksa hasil palet di browser.
+
+AULA berisi ±243 ribu face (termasuk perabot interior) dan merupakan bagian
+terberat. Jika performa HP kurang, sederhanakan interior di
+`SMIRealisTingkat_web.blend` lalu jalankan ulang skrip.
 
 Model memakai KHR_draco_mesh_compression. Decoder WASM dan wrapper berasal
  dari `node_modules/three/examples/jsm/libs/draco/gltf/`, disalin ke `public/draco/`.
@@ -40,7 +61,7 @@ Browser memerlukan WebGL2 dan WebAssembly. Paket yang ditambahkan: Three.js
 0.186.1 dan @types/three 0.186.0. Saat memperbarui decoder, salin pasangan
 wrapper/WASM dari versi Three.js yang sama.
 
-Referensi: `maps/maps-3d/referensi-design-website-maps.png`.
+Referensi desain awal (`maps/maps-3d/referensi-design-website-maps.png`) sudah dihapus dari repo; lihat riwayat git.
 Beranda mengikuti susunan peta utama, kontrol mengambang, dan panel informasi
 kanan, dengan tema gelap dan aksen merah dari website sebelumnya.
 Pada mobile panel berada di bawah peta.
@@ -85,15 +106,17 @@ alternatif keyboard dan tetap tersedia ketika 3D gagal.
 
 ## Kebutuhan dan donasi
 
-Kebutuhan memakai `src/domain/needs.ts`, ruangan memakai `src/domain/rooms.ts`.
-Dua kebutuhan kelas yang tersedia adalah fixture dan diberi label
-“Data contoh · belum terverifikasi”. Ruangan lain menampilkan pesan rincian
-belum tersedia, tanpa membuat angka atau kebutuhan baru.
+Diperbarui 22 November 2026. Kebutuhan dan progress dimuat oleh
+`src/services/catalog.ts`: mode mock memakai fixture `src/domain/needs.ts`
+(berlabel “Data contoh · belum terverifikasi”), mode live memakai Supabase.
+Panel ruangan menampilkan progress dana terkonfirmasi per ruangan dan per
+kebutuhan, bertanda `*` yang merujuk catatan “dikonfirmasi admin, paling
+lambat 24 jam”.
 
-Semua ajakan donasi menggunakan KITABISA_URL dari `src/lib/config.ts`.
-Pemilihan ruangan tidak membuat campaign atau alokasi pembayaran baru.
-Pembayaran dilanjutkan di tab Kitabisa; membuka tautan tidak dianggap
-pembayaran berhasil. Tidak ada transaksi atau database yang diubah.
+Tombol donasi membuka form 4 langkah (QRIS atau transfer rekening yayasan).
+Progress hanya naik setelah admin mengonfirmasi dana di `/admin`. Kitabisa
+tetap tersedia sebagai tautan sekunder. Rincian alur dan keamanan:
+`docs/tasks-donasi-progress.md`.
 
 ## Hasil pemeriksaan
 

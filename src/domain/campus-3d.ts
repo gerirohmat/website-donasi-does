@@ -1,5 +1,5 @@
 /** World coordinates from the merged campus GLB (glTF uses Y up).
- * Each building is its own named mesh (AULA, KELAS, STUDIO, ASRAMA, TOILET) plus a shared GROUND,
+ * Each building is one named top-level node (AULA, KELAS, STUDIO, ASRAMA, TOILET) plus a shared GROUND,
  * built from the owner's per-building exports by `maps/website map donation/merge_campus.py`.
  * AULA also holds the pantry wing, so those two locations are told apart by `bounds`.
  */

@@ -7,7 +7,7 @@ export default function SchoolInfo() {
 
   useEffect(() => {
     const fetchSettings = async () => {
-      const { data } = await supabase.from('school_settings').select('*').single();
+      const { data } = await supabase.from('school_settings').select('*').limit(1).maybeSingle();
       if (data) setSettings(data);
       setLoading(false);
     };
